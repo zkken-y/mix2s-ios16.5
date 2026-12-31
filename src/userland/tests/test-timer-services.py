@@ -35,6 +35,14 @@ class TimerServicesTest(unittest.TestCase):
             snapshot = target.read_bytes()
             timer.stage(image, root)
             self.assertEqual(snapshot, target.read_bytes())
+            for invalid in (dict(Disabled=True), dict(RunAtLoad=False), dict(LaunchEvents={}),
+                            dict(MachServices={'com.apple.MobileTimer.alarmserver': True})):
+                with self.subTest(invalid=invalid):
+                    source.write_bytes(plistlib.dumps({**stock, **invalid}))
+                    with self.assertRaises(AssertionError):
+                        timer.stage(image, root)
+                    self.assertEqual(snapshot, target.read_bytes())
+            source.write_bytes(plistlib.dumps(stock))
             executable.unlink()
             with self.assertRaises(AssertionError):
                 timer.stage(image, root)

@@ -34,6 +34,11 @@ class AlarmServiceTests(unittest.TestCase):
             data = dest.read_bytes()
             result = plistlib.loads(data)
             self.assertEqual({k: result[k] for k in stock}, stock)
+            job.write_bytes(plistlib.dumps({**stock, 'EventMonitor': False}))
+            with self.assertRaises(AssertionError):
+                module.stage(image, root)
+            self.assertEqual(dest.read_bytes(), data)
+            job.write_bytes(plistlib.dumps(stock))
             binary.unlink()
             with self.assertRaises(AssertionError):
                 module.stage(image, root)
